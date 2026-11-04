@@ -1,0 +1,27 @@
+# --- Credenciales y configuración local ---
+.env
+*.env
+!.env.example
+
+# --- Datos sensibles (no versionar archivos reales con datos de clientes) ---
+data/input/*
+data/output/*
+!data/input/.gitkeep
+!data/output/.gitkeep
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+
+# --- Jupyter ---
+.ipynb_checkpoints/
+
+# --- Sistema operativo / editores ---
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
