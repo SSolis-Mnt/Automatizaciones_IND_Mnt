@@ -9,29 +9,15 @@ Requiere el paquete `python-dotenv` (ver requirements.txt).
 """
 
 import os
-
+from pathlib import Path
 from dotenv import load_dotenv
 
-# Carga las variables definidas en el archivo .env ubicado en la raíz
-# del proyecto. Si el archivo no existe, simplemente no hace nada y 
-# se intentará leer desde las variables de entorno del sistema.
+# Carga las variables definidas en el archivo .env ubicado en la raíz del proyecto
 load_dotenv()
 
 
 def _get_env(var_name: str, required: bool = True, default: str = None) -> str:
-    """Obtiene una variable de entorno con validación opcional.
-
-    Args:
-        var_name: Nombre de la variable de entorno.
-        required: Si es True, lanza un error cuando la variable no existe.
-        default: Valor por defecto si la variable no es requerida.
-
-    Returns:
-        Valor de la variable de entorno.
-
-    Raises:
-        EnvironmentError: Si la variable es requerida y no está definida.
-    """
+    """Obtiene una variable de entorno con validación opcional."""
     value = os.getenv(var_name, default)
     if required and value is None:
         raise EnvironmentError(
@@ -66,37 +52,19 @@ DB_CONFIG_DW = {
 # ---------------------------------------------------------------------------
 # Rutas de archivos de entrada/salida
 # ---------------------------------------------------------------------------
-PATH_EXCEL_ORIGEN = _get_env("PATH_EXCEL_ORIGEN")
+# Carpetas base
+PATH_CARPETA_ENTRADA = Path(_get_env("PATH_CARPETA_ENTRADA", required=False, default="./data/input"))
+PATH_CARPETA_SALIDA = Path(_get_env("PATH_CARPETA_SALIDA", required=False, default="./data/output"))
 
-# Archivo de origen para el proceso de Ocasion de Consumo y Giro.
-# No es requerido si solo se ejecuta el proceso de Relevancias.
+# Rutas de entrada individuales para los distintos procesos
+PATH_EXCEL_ORIGEN = _get_env("PATH_EXCEL_ORIGEN", required=False)
 PATH_EXCEL_OCASION_GIRO = _get_env("PATH_EXCEL_OCASION_GIRO", required=False)
-
-# Archivo de origen para el proceso de Cartera de Asignacion de Ejecutivos.
-# No es requerido si no se ejecuta ese proceso.
 PATH_EXCEL_CARTERA_EJECUTIVOS = _get_env("PATH_EXCEL_CARTERA_EJECUTIVOS", required=False)
-
-# Archivo de origen para el proceso de Estado Comercial (RS/F/D).
-# Debe contener una columna de RUTs de Razon Social.
-# No es requerido si no se ejecuta ese proceso.
 PATH_EXCEL_ESTADO_COMERCIAL = _get_env("PATH_EXCEL_ESTADO_COMERCIAL", required=False)
-
-# Archivo de origen para el proceso de Asignacion CRECCU
-# (Cobranza, Grupo y Analista). No es requerido si no se ejecuta.
 PATH_EXCEL_CRECCU = _get_env("PATH_EXCEL_CRECCU", required=False)
 
-PATH_CARPETA_SALIDA = _get_env(
-    "PATH_CARPETA_SALIDA", required=False, default="./data/output"
+# --- Proceso: Informe de Consumo Facturación ---
+EXCEL_INFORME_CONSUMO_INPUT = Path(
+    _get_env("PATH_EXCEL_INFORME_CONSUMO", required=False, default=str(PATH_CARPETA_ENTRADA / "informe_consumo_input.xlsx"))
 )
-# Archivo de origen para el proceso de Reajuste Frecuencia (Facturación)
-PATH_EXCEL_REAJUSTE = _get_env("PATH_EXCEL_REAJUSTE", required=False, default="../data/input/reajuste_frecuencia.xlsx")
-
-# Archivo de origen para el proceso de Plazos de Pago (Facturación)
-PATH_EXCEL_PLAZO_PAGO = _get_env(
-    "PATH_EXCEL_PLAZO_PAGO", required=False, default="../data/input/plazos_de_pago.xlsx"
-)
-
-# --- Configuración de Correo Corporativo ---
-MAIL_USER = _get_env("MAIL_USER", required=False, default="")
-MAIL_NAME = _get_env("MAIL_NAME", required=False, default="Administrador BI")
-MAIL_PASSWORD = _get_env("MAIL_PASSWORD", required=False, default="")
+EXCEL_INFORME_CONSUMO_OUTPUT = PATH_CARPETA_SALIDA / "Auditoria_Actualizacion_Informe_Consumo.xlsx"
