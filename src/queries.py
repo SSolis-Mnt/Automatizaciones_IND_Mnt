@@ -285,7 +285,6 @@ def build_query_tickets_diarios() -> TextClause:
     return text(query)
 
 
-    from sqlalchemy import text
 
 def get_clientes_informe_consumo_by_ruts(ruts: list[str]):
     """

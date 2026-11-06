@@ -68,3 +68,12 @@ EXCEL_INFORME_CONSUMO_INPUT = Path(
     _get_env("PATH_EXCEL_INFORME_CONSUMO", required=False, default=str(PATH_CARPETA_ENTRADA / "informe_consumo_input.xlsx"))
 )
 EXCEL_INFORME_CONSUMO_OUTPUT = PATH_CARPETA_SALIDA / "Auditoria_Actualizacion_Informe_Consumo.xlsx"
+
+# ---------------------------------------------------------------------------
+# Configuración de Correo Corporativo (Gmail / SMTP)
+# ---------------------------------------------------------------------------
+MAIL_USER = _get_env("MAIL_USER", required=False, default="")
+MAIL_NAME = _get_env("MAIL_NAME", required=False, default="Administrador BI")
+MAIL_PASSWORD = _get_env("MAIL_PASSWORD", required=False, default="")
+
+
