@@ -7,9 +7,10 @@ ambas fuentes y la generación del reporte final de auditoría de
 relevancias.
 """
 
-import logging
 from datetime import datetime
-from typing import Tuple
+import logging
+from pathlib import Path
+from typing import Tuple, Union
 
 import pandas as pd
 
@@ -191,39 +192,34 @@ def exportar_reporte_excel(
     df_actualizar: pd.DataFrame,
     df_sin_import: pd.DataFrame,
     df_sin_changes: pd.DataFrame,
-    carpeta_salida: str,
+    carpeta_salida: Union[str, Path],
 ) -> str:
-    """Genera el archivo Excel final de auditoría con tres pestañas.
+  """Genera el archivo Excel final de auditoría con tres pestañas."""
+  fecha_actual = datetime.now().strftime("%Y_%m_%d")
+  nombre_archivo = f"{fecha_actual}_auditoria_relevancias_odoo.xlsx"
 
-    Args:
-        df_actualizar: Registros a actualizar en Odoo (pestaña 1).
-        df_sin_import: Registros sin coincidencia en Odoo (pestaña 2).
-        df_sin_changes: Registros sin cambios de relevancia (pestaña 3).
-        carpeta_salida: Ruta de la carpeta donde se guardará el archivo.
-            El nombre del archivo se genera automáticamente con la fecha
-            actual en formato "YYYY_MM_DD_auditoria_relevancias_odoo.xlsx".
+  carpeta = Path(carpeta_salida)
+  carpeta.mkdir(parents=True, exist_ok=True)
+  ruta_salida = carpeta / nombre_archivo
 
-    Returns:
-        Ruta completa del archivo Excel generado.
-    """
-    fecha_actual = datetime.now().strftime("%Y_%m_%d")
-    nombre_archivo = f"{fecha_actual}_auditoria_relevancias_odoo.xlsx"
-    ruta_salida = f"{carpeta_salida.rstrip('/')}/{nombre_archivo}"
+  logger.info("Generando archivo Excel en: %s", ruta_salida)
 
-    logger.info("Generando archivo Excel en: %s", ruta_salida)
-
-    with pd.ExcelWriter(ruta_salida, engine="openpyxl") as writer:
-        # El orden de escritura determina el orden de las pestañas.
-        df_actualizar.to_excel(writer, sheet_name="Actualizar_Relevancias", index=False)
-        df_sin_import.to_excel(writer, sheet_name="Sin_Import", index=False)
-        df_sin_changes.to_excel(writer, sheet_name="Sin_Cambios", index=False)
-
-    logger.info(
-        "Reporte generado con éxito:\n"
-        "  - Actualizar_Relevancias: %d registros\n"
-        "  - Sin_Import: %d registros\n"
-        "  - Sin_Cambios: %d registros",
-        len(df_actualizar), len(df_sin_import), len(df_sin_changes),
+  with pd.ExcelWriter(ruta_salida, engine="openpyxl") as writer:
+    # El orden de escritura determina el orden de las pestañas.
+    df_actualizar.to_excel(
+        writer, sheet_name="Actualizar_Relevancias", index=False
     )
+    df_sin_import.to_excel(writer, sheet_name="Sin_Import", index=False)
+    df_sin_changes.to_excel(writer, sheet_name="Sin_Cambios", index=False)
 
-    return ruta_salida
+  logger.info(
+      "Reporte generado con éxito:\n"
+      "  - Actualizar_Relevancias: %d registros\n"
+      "  - Sin_Import: %d registros\n"
+      "  - Sin_Cambios: %d registros",
+      len(df_actualizar),
+      len(df_sin_import),
+      len(df_sin_changes),
+  )
+
+  return str(ruta_salida)
