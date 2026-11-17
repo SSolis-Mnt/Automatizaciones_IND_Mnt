@@ -18,7 +18,7 @@ Diferencias clave respecto a los otros procesos:
 import logging
 from datetime import datetime
 from typing import Tuple
-
+from pathlib import Path
 import pandas as pd
 
 from src.deteccion_columnas import (
@@ -239,7 +239,9 @@ def exportar_reporte_excel_cartera(
     """
     fecha_actual = datetime.now().strftime("%Y_%m_%d")
     nombre_archivo = f"{fecha_actual}_auditoria_cartera_ejecutivos_odoo.xlsx"
-    ruta_salida = f"{carpeta_salida.rstrip('/')}/{nombre_archivo}"
+    carpeta = Path(carpeta_salida)
+    carpeta.mkdir(parents=True, exist_ok=True)
+    ruta_salida = carpeta / nombre_archivo
 
     logger.info("Generando archivo Excel en: %s", ruta_salida)
 
