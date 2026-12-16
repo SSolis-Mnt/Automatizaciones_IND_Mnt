@@ -223,7 +223,7 @@ def exportar_reporte_excel_ocasion_giro(
     """
     fecha_actual = datetime.now().strftime("%Y_%m_%d")
     nombre_archivo = f"{fecha_actual}_auditoria_ocasion_consumo_giro_odoo.xlsx"
-    ruta_salida = f"{carpeta_salida.rstrip('/')}/{nombre_archivo}"
+    ruta_salida = carpeta_salida / nombre_archivo
 
     logger.info("Generando archivo Excel en: %s", ruta_salida)
 

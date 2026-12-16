@@ -25,3 +25,8 @@ env/
 Thumbs.db
 .vscode/
 .idea/
+
+# Archivos locales de automatización programada en Windows
+ejecutar_tickets.bat
+log_distribucion_tickets.log
+run_distribucion_tickets.py
